@@ -31,8 +31,8 @@ The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm
 - The `?asset-sweep=off` switch works only for administrators, and page-builder preview detection only for signed-in users
 
 #### Fixed
-- Block library CSS and global styles are never removed on a block theme
-- Block CSS is kept on blog, archive and search pages that list posts containing blocks
+- The "Remove block library CSS" and "Remove global styles" toggles no longer take effect on a block theme; unload rules created by the user still apply
+- With "Keep block CSS where blocks are used" on, block CSS is also kept on blog, archive and search pages that list posts containing blocks
 - Handles and targets Asset Sweep cannot use are refused instead of being saved in an altered form, and a rule is never saved without an exception that was entered
 - The asset panel did not open on WordPress 6.4 with themes that lack HTML5 script support
 - The panel reports which handles were refused when only part of a save succeeds

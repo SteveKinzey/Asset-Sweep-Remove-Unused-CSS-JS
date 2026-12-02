@@ -95,8 +95,8 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 
 = 1.1.1 =
 * Security: the `?asset-sweep=off` switch now works only for administrators, and page-builder preview detection only for signed-in users.
-* Fixed: block library CSS and global styles are never removed on a block theme.
-* Fixed: block CSS is kept on blog, archive and search pages that list posts containing blocks.
+* Fixed: the "Remove block library CSS" and "Remove global styles" toggles no longer take effect on a block theme. Unload rules you create yourself still apply.
+* Fixed: with "Keep block CSS where blocks are used" on, block CSS is also kept on blog, archive and search pages that list posts containing blocks.
 * Fixed: handles and targets Asset Sweep cannot use are refused instead of being saved in an altered form, and a rule is never saved without an exception you entered.
 * Fixed: the asset panel did not open on WordPress 6.4 with themes that lack HTML5 script support.
 * Fixed: the panel now says which handles were refused when only part of a save succeeds.
@@ -121,7 +121,7 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 == Upgrade Notice ==
 
 = 1.1.1 =
-Security and reliability fixes: the bypass switch now requires an administrator, and block CSS is kept on block themes and block listings.
+Security and reliability fixes: the bypass switch now requires an administrator, and the block CSS toggle no longer affects block themes or listings of block posts.
 
 = 1.1.0 =
 Adds the asset panel, per-page unload rules and a CSS usage scan. Existing custom handle lists are converted to rules automatically.
