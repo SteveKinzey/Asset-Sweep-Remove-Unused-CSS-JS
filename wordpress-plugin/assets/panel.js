@@ -286,12 +286,16 @@
 			body: JSON.stringify( { changes: changes, context: data.context, typeContext: data.typeContext } )
 		} ).then( function ( response ) {
 			if ( ! response.ok ) {
-				throw new Error( 'HTTP ' + response.status );
+				return response.json().catch( function () {
+					return {};
+				} ).then( function ( body ) {
+					throw new Error( body && body.message ? body.message : '' );
+				} );
 			}
 			window.location.hash = 'asset-sweep';
 			window.location.reload();
-		} ).catch( function () {
-			els.status.textContent = data.i18n.saveFailed;
+		} ).catch( function ( error ) {
+			els.status.textContent = error && error.message ? error.message : data.i18n.saveFailed;
 			els.save.disabled = false;
 		} );
 	}

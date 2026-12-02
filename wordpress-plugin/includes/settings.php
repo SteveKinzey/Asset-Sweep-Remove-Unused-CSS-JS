@@ -77,6 +77,28 @@ function asset_sweep_sanitize_handle( $raw ) {
 }
 
 /**
+ * Validate a handle for use in a rule.
+ *
+ * Returns the handle only when it survives sanitising unchanged and is not
+ * one of the plugin's own or the toolbar's assets. A handle that would be
+ * altered is refused rather than saved as a rule that can never match.
+ *
+ * @param mixed $raw Raw handle.
+ * @return string Handle, or an empty string when it cannot be used.
+ */
+function asset_sweep_valid_rule_handle( $raw ) {
+	$raw    = trim( (string) $raw );
+	$handle = asset_sweep_sanitize_handle( $raw );
+	if ( '' === $handle || $handle !== $raw ) {
+		return '';
+	}
+	if ( in_array( $handle, array( 'asset-sweep-panel', 'admin-bar', 'hoverintent-js' ), true ) ) {
+		return '';
+	}
+	return $handle;
+}
+
+/**
  * Read the ?asset-sweep= request flag ("off" or "raw").
  *
  * This is a read-only display switch; it changes nothing in the database,
@@ -130,7 +152,13 @@ function asset_sweep_is_active() {
 	if ( isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] ) {
 		return false;
 	}
-	if ( 'off' === asset_sweep_request_flag() || asset_sweep_is_builder_request() ) {
+	// The bypass switch and page-builder previews are honoured for signed-in
+	// users only, so a visitor cannot switch the removals off (and a cache
+	// that ignores query strings cannot store the unoptimised page).
+	if ( 'off' === asset_sweep_request_flag() && current_user_can( 'manage_options' ) ) {
+		return false;
+	}
+	if ( is_user_logged_in() && asset_sweep_is_builder_request() ) {
 		return false;
 	}
 	$settings = asset_sweep_get_settings();

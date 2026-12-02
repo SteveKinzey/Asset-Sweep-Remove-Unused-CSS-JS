@@ -37,7 +37,7 @@ Rules can also be written by hand on the settings page, including URL patterns s
 
 * Emoji script and styles
 * wp-embed script and oEmbed discovery links
-* Block library CSS, kept automatically on posts and pages that contain blocks
+* Block library CSS, kept automatically wherever block content is shown and on block themes
 * Global styles from theme.json
 * jQuery Migrate
 * Dashicons for logged-out visitors
@@ -48,7 +48,7 @@ Rules can also be written by hand on the settings page, including URL patterns s
 **Built to be safe**
 
 * Test mode applies every removal only for logged-in administrators, so visitors keep the full site until you are happy.
-* Add `?asset-sweep=off` to any address to load that page with every removal switched off.
+* Add `?asset-sweep=off` to any address, while signed in as an administrator, to load that page with every removal switched off.
 * Nothing is removed inside the WordPress admin, the Customizer, or page-builder editors such as Elementor, Divi and Beaver Builder.
 * No files are modified. Turning a rule or toggle off restores the asset immediately.
 
@@ -67,7 +67,7 @@ That is the main use case. Elementor does not use the block library CSS on pages
 
 = Something looks broken. How do I undo it? =
 
-Add `?asset-sweep=off` to the page address to confirm Asset Sweep is the cause. Then open the asset panel on that page and set the asset back to "Load (no rule)", or delete the rule under Settings → Asset Sweep.
+While signed in as an administrator, add `?asset-sweep=off` to the page address to confirm Asset Sweep is the cause. Then open the asset panel on that page and set the asset back to "Load (no rule)", or delete the rule under Settings → Asset Sweep.
 
 = How accurate is the CSS usage scan? =
 
@@ -99,10 +99,11 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 * New: unload rules per page, per post type, everywhere, or everywhere except chosen pages, plus URL patterns.
 * New: test mode, the `?asset-sweep=off` bypass and `?asset-sweep=raw` mode.
 * New: toggles for comment-reply, front-end Heartbeat and page-head clean-up.
-* Changed: "Remove block library CSS" now keeps the CSS on posts and pages that contain blocks. This can be switched off.
+* Changed: "Remove block library CSS" now keeps the CSS on posts, pages and listings that contain blocks (this can be switched off), and never removes it on a block theme.
 * Changed: removals are applied when WordPress prints assets, so late-enqueued assets are caught too.
 * Changed: nothing is removed inside page-builder editors or the Customizer.
 * Fixed: custom handles containing capital letters or dots were never matched.
+* Security: the `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users.
 * Changed: the two custom handle boxes are replaced by rules. Existing entries are converted automatically.
 * Removed: debug mode. The asset panel replaces it.
 
