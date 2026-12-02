@@ -3,7 +3,7 @@
  * Plugin Name:       Asset Sweep – Remove Unused CSS & JS
  * Plugin URI:        https://sk-america.com/asset-sweep/
  * Description:       See every stylesheet and script each page loads, find the ones that page does not use, and unload them site-wide or page by page. Includes one-click removal of WordPress extras such as emojis, embeds, block library CSS, jQuery Migrate and dashicons.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.2
  * Author:            Stephen J. Kinzey, Ph.D.
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'ASSET_SWEEP_VERSION', '1.1.0' );
+define( 'ASSET_SWEEP_VERSION', '1.1.1' );
 define( 'ASSET_SWEEP_OPTION', 'asset_sweep_settings' );
 define( 'ASSET_SWEEP_RULES_OPTION', 'asset_sweep_rules' );
 define( 'ASSET_SWEEP_VERSION_OPTION', 'asset_sweep_version' );
