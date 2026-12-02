@@ -87,13 +87,7 @@ function asset_sweep_sanitize_rules_input( $input ) {
 
 		// Validate each requested target on its own, so two spellings that
 		// normalise to the same target are not mistaken for a rejected one.
-		$invalid = false;
-		foreach ( $requested as $token ) {
-			if ( ! asset_sweep_sanitize_targets( array( $token ) ) ) {
-				$invalid = true;
-				break;
-			}
-		}
+		$invalid = ! asset_sweep_targets_all_valid( $requested );
 
 		if ( 'everywhere' !== $mode && $invalid ) {
 			// Dropping a target silently would change where the rule applies:
