@@ -31,11 +31,35 @@ function asset_sweep_sanitize_targets( $targets ) {
 	$clean = array();
 	foreach ( (array) $targets as $target ) {
 		$target = trim( (string) $target );
+		// Collapse repeated wildcards and refuse patterns with too many of
+		// them, which are slow to match and never needed in practice.
+		$target = preg_replace( '/\*{2,}/', '*', $target );
+		if ( substr_count( $target, '*' ) > 4 ) {
+			continue;
+		}
 		if ( '' !== $target && preg_match( ASSET_SWEEP_TARGET_PATTERN, $target ) ) {
 			$clean[] = $target;
 		}
 	}
 	return array_values( array_unique( $clean ) );
+}
+
+/**
+ * Is every target in a list valid on its own?
+ *
+ * @param mixed $targets Array of target strings.
+ * @return bool
+ */
+function asset_sweep_targets_all_valid( $targets ) {
+	foreach ( (array) $targets as $target ) {
+		if ( '' === trim( (string) $target ) ) {
+			continue;
+		}
+		if ( ! asset_sweep_sanitize_targets( array( $target ) ) ) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**
@@ -59,6 +83,12 @@ function asset_sweep_normalize_rules( $rules ) {
 		foreach ( $rules[ $type ] as $handle => $rule ) {
 			$handle = asset_sweep_sanitize_handle( $handle );
 			if ( '' === $handle || ! is_array( $rule ) ) {
+				continue;
+			}
+			// Fail safe: if any stored exception is no longer a valid target,
+			// drop the whole rule rather than keep it without that exception,
+			// which would unload the asset on a page the user protected.
+			if ( isset( $rule['except'] ) && ! asset_sweep_targets_all_valid( $rule['except'] ) ) {
 				continue;
 			}
 			$entry = array(

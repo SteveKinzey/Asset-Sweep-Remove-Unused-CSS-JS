@@ -73,13 +73,28 @@ function asset_sweep_sanitize_rules_input( $input ) {
 	}
 
 	$new    = isset( $input['new'] ) && is_array( $input['new'] ) ? $input['new'] : array();
-	$handle = isset( $new['handle'] ) ? asset_sweep_sanitize_handle( $new['handle'] ) : '';
+	$raw    = isset( $new['handle'] ) ? trim( (string) $new['handle'] ) : '';
+	$handle = asset_sweep_valid_rule_handle( $raw );
+	if ( '' !== $raw && '' === $handle ) {
+		add_settings_error( ASSET_SWEEP_RULES_OPTION, 'asset_sweep_bad_handle', __( 'The new rule was not added: that handle contains characters Asset Sweep cannot target, or belongs to Asset Sweep or the toolbar.', 'asset-sweep' ) );
+	}
 	if ( '' !== $handle ) {
 		$type    = ( isset( $new['type'] ) && 'script' === $new['type'] ) ? 'script' : 'style';
 		$mode    = isset( $new['mode'] ) ? (string) $new['mode'] : 'everywhere';
-		$targets = asset_sweep_sanitize_targets( isset( $new['targets'] ) ? (string) $new['targets'] : '' );
+		$raw_targets = isset( $new['targets'] ) ? (string) $new['targets'] : '';
+		$requested   = array_unique( array_filter( array_map( 'trim', preg_split( '/[\s,]+/', $raw_targets ) ), 'strlen' ) );
+		$targets     = 'everywhere' === $mode ? array() : asset_sweep_sanitize_targets( $raw_targets );
 
-		if ( 'only' === $mode && ! $targets ) {
+		// Validate each requested target on its own, so two spellings that
+		// normalise to the same target are not mistaken for a rejected one.
+		$invalid = ! asset_sweep_targets_all_valid( $requested );
+
+		if ( 'everywhere' !== $mode && $invalid ) {
+			// Dropping a target silently would change where the rule applies:
+			// a lost exception makes an "everywhere except" rule unload on a
+			// page the user meant to protect.
+			add_settings_error( ASSET_SWEEP_RULES_OPTION, 'asset_sweep_bad_target', __( 'The new rule was not added: one or more targets are not valid. URL patterns may contain at most four wildcards.', 'asset-sweep' ) );
+		} elseif ( 'only' === $mode && ! $targets ) {
 			add_settings_error( ASSET_SWEEP_RULES_OPTION, 'asset_sweep_no_targets', __( 'The new rule was not added: “Only on” needs at least one valid target.', 'asset-sweep' ) );
 		} else {
 			$rules[ $type ][ $handle ] = array(
@@ -121,15 +136,15 @@ function asset_sweep_toggle_groups() {
 			),
 			'remove_block_css'           => array(
 				__( 'Remove block library CSS', 'asset-sweep' ),
-				__( 'Removes the block editor (Gutenberg) stylesheets. Intended for sites built with Elementor, Divi or another page builder. Do not use it with a block (full site editing) theme.', 'asset-sweep' ),
+				__( 'Removes the block editor (Gutenberg) stylesheets. Intended for sites built with Elementor, Divi or another page builder. Has no effect on a block (full site editing) theme, where every page needs it.', 'asset-sweep' ),
 			),
 			'keep_block_css_with_blocks' => array(
 				__( 'Keep block CSS where blocks are used', 'asset-sweep' ),
-				__( 'When the option above is on, still load block CSS on any post or page whose content contains blocks, such as blog posts written in the block editor. Block widgets in sidebars or footers are not detected.', 'asset-sweep' ),
+				__( 'When the option above is on, still load block CSS on any post or page whose content contains blocks, and on blog, archive and search pages that list such posts. Block widgets in sidebars or footers are not detected.', 'asset-sweep' ),
 			),
 			'remove_global_styles'       => array(
 				__( 'Remove global styles (theme.json)', 'asset-sweep' ),
-				__( 'Removes the inline global styles block. Test carefully: some themes rely on these colours and spacing presets even with a page builder.', 'asset-sweep' ),
+				__( 'Removes the inline global styles block. Test carefully: some themes rely on these colours and spacing presets even with a page builder. Has no effect on a block theme.', 'asset-sweep' ),
 			),
 			'remove_jquery_migrate'      => array(
 				__( 'Remove jQuery Migrate', 'asset-sweep' ),

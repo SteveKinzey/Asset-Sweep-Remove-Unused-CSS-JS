@@ -42,6 +42,9 @@ The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm
 
 #### Fixed
 - Custom handles containing capital letters or dots were never matched
+- Block library CSS and global styles are never removed on a block theme, and block CSS is kept on listings that show block content
+- The `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users
+- Handles Asset Sweep cannot target are refused instead of being saved in an altered form
 
 #### Removed
 - Debug mode (replaced by the asset panel)

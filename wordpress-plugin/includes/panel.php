@@ -263,6 +263,8 @@ function asset_sweep_print_panel_data() {
 			'save'         => __( 'Save and reload', 'asset-sweep' ),
 			'saving'       => __( 'Saving…', 'asset-sweep' ),
 			'saveFailed'   => __( 'Could not save. Reload the page and try again.', 'asset-sweep' ),
+			/* translators: %s: comma-separated asset handles. */
+			'savedPartial' => __( 'Saved, except for handles that cannot be targeted: %s. Reload the page to see the result.', 'asset-sweep' ),
 			'scan'         => __( 'Scan CSS usage', 'asset-sweep' ),
 			'settings'     => __( 'Settings', 'asset-sweep' ),
 			/* translators: %s: page name. */
@@ -273,7 +275,7 @@ function asset_sweep_print_panel_data() {
 			'unloaded'     => __( 'Unloaded: %1$s files, %2$s saved', 'asset-sweep' ),
 			/* translators: %s: number of unsaved changes. */
 			'pending'      => __( 'Unsaved changes: %s', 'asset-sweep' ),
-			'bypassed'     => __( 'Asset Sweep is switched off for this request (?asset-sweep=off), so everything is loading.', 'asset-sweep' ),
+			'bypassed'     => __( 'Asset Sweep is switched off for this request (?asset-sweep=off), so everything is loading. The switch only works for signed-in administrators.', 'asset-sweep' ),
 			'testMode'     => __( 'Test mode is on: visitors still get every asset. Only administrators see the removals.', 'asset-sweep' ),
 			'rawHint'      => __( 'Some stylesheets were not found as separate files. A caching or optimisation plugin is probably combining them. Open this page in raw mode to scan the original files.', 'asset-sweep' ),
 			'rawLink'      => __( 'Open in raw mode', 'asset-sweep' ),
@@ -305,7 +307,13 @@ function asset_sweep_print_panel_data() {
 		),
 	);
 
-	echo '<script type="application/json" id="asset-sweep-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	wp_print_inline_script_tag(
+		wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES ),
+		array(
+			'type' => 'application/json',
+			'id'   => 'asset-sweep-data',
+		)
+	);
 }
 add_action( 'wp_footer', 'asset_sweep_print_panel_data', 99999 );
 
@@ -355,18 +363,20 @@ function asset_sweep_rest_save_rules( $request ) {
 	$allowed = array( 'reset', 'here', 'type', 'everywhere', 'except_here', 'keep_here' );
 	$rules   = asset_sweep_get_rules();
 	$applied = 0;
+	$skipped = array();
 
 	foreach ( (array) $request['changes'] as $change ) {
 		if ( ! is_array( $change ) || ! isset( $change['type'], $change['handle'], $change['action'] ) ) {
 			continue;
 		}
 		$type   = 'script' === $change['type'] ? 'script' : ( 'style' === $change['type'] ? 'style' : '' );
-		$handle = asset_sweep_sanitize_handle( $change['handle'] );
+		$handle = asset_sweep_valid_rule_handle( $change['handle'] );
 		$action = (string) $change['action'];
-		if ( '' === $type || '' === $handle || ! in_array( $action, $allowed, true ) ) {
+		if ( '' === $type || ! in_array( $action, $allowed, true ) ) {
 			continue;
 		}
-		if ( in_array( $handle, asset_sweep_panel_hidden_handles(), true ) ) {
+		if ( '' === $handle ) {
+			$skipped[] = sanitize_text_field( (string) $change['handle'] );
 			continue;
 		}
 		$rules = asset_sweep_apply_action( $rules, $type, $handle, $action, $context, $type_context );
@@ -374,7 +384,11 @@ function asset_sweep_rest_save_rules( $request ) {
 	}
 
 	if ( ! $applied ) {
-		return new WP_Error( 'asset_sweep_no_changes', __( 'No valid changes were sent.', 'asset-sweep' ), array( 'status' => 400 ) );
+		$message = $skipped
+			/* translators: %s: comma-separated asset handles. */
+			? sprintf( __( 'These handles cannot be targeted (unsupported characters, or they belong to Asset Sweep or the toolbar): %s', 'asset-sweep' ), implode( ', ', $skipped ) )
+			: __( 'No valid changes were sent.', 'asset-sweep' );
+		return new WP_Error( 'asset_sweep_no_changes', $message, array( 'status' => 400 ) );
 	}
 
 	update_option( ASSET_SWEEP_RULES_OPTION, asset_sweep_normalize_rules( $rules ) );
@@ -382,6 +396,7 @@ function asset_sweep_rest_save_rules( $request ) {
 	return rest_ensure_response(
 		array(
 			'applied' => $applied,
+			'skipped' => $skipped,
 			'rules'   => asset_sweep_get_rules(),
 		)
 	);

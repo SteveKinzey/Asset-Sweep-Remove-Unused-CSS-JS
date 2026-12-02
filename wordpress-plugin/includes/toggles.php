@@ -10,16 +10,39 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Does the current singular page contain blocks?
+ * Does the current page show content that contains blocks?
+ *
+ * Checks the queried post on singular pages and every post in the main
+ * query on blog, archive and search pages.
  *
  * @return bool
  */
 function asset_sweep_page_has_blocks() {
-	if ( ! is_singular() ) {
-		return false;
+	if ( is_singular() ) {
+		$post = get_post( get_queried_object_id() );
+		return $post instanceof WP_Post && has_blocks( $post );
 	}
-	$post = get_post( get_queried_object_id() );
-	return $post instanceof WP_Post && has_blocks( $post );
+	global $wp_query;
+	if ( $wp_query instanceof WP_Query && ! empty( $wp_query->posts ) ) {
+		foreach ( $wp_query->posts as $post ) {
+			if ( $post instanceof WP_Post && has_blocks( $post ) ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * Is the active theme a block (full site editing) theme?
+ *
+ * On a block theme every page is built from blocks, so block library CSS
+ * and global styles are never removed, whatever the settings say.
+ *
+ * @return bool
+ */
+function asset_sweep_is_block_theme() {
+	return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
 }
 
 /**
@@ -33,7 +56,8 @@ function asset_sweep_toggle_handles( $type ) {
 	$handles  = array();
 
 	if ( 'style' === $type ) {
-		if ( ! empty( $settings['remove_block_css'] ) ) {
+		$block_theme = asset_sweep_is_block_theme();
+		if ( ! empty( $settings['remove_block_css'] ) && ! $block_theme ) {
 			$keep = ! empty( $settings['keep_block_css_with_blocks'] ) && asset_sweep_page_has_blocks();
 			if ( ! $keep ) {
 				$handles[] = 'wp-block-library';
@@ -41,7 +65,7 @@ function asset_sweep_toggle_handles( $type ) {
 				$handles[] = 'classic-theme-styles';
 			}
 		}
-		if ( ! empty( $settings['remove_global_styles'] ) ) {
+		if ( ! empty( $settings['remove_global_styles'] ) && ! $block_theme ) {
 			$handles[] = 'global-styles';
 		}
 		if ( ! empty( $settings['remove_dashicons'] ) && ! is_user_logged_in() ) {
@@ -84,7 +108,8 @@ function asset_sweep_unhook_extras() {
 		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 		remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
-		add_filter( 'wp_resource_hints', 'asset_sweep_remove_emoji_dns_prefetch', 10, 2 );
+		// Returning false drops the emoji CDN DNS-prefetch hint that core adds.
+		add_filter( 'emoji_svg_url', '__return_false' );
 	}
 
 	if ( ! empty( $settings['disable_embeds'] ) ) {
@@ -103,22 +128,3 @@ function asset_sweep_unhook_extras() {
 }
 add_action( 'init', 'asset_sweep_unhook_extras', 9999 );
 
-/**
- * Drop the s.w.org DNS prefetch hint that only exists for emoji images.
- *
- * @param array  $urls          Resource hint URLs.
- * @param string $relation_type Relation type.
- * @return array
- */
-function asset_sweep_remove_emoji_dns_prefetch( $urls, $relation_type ) {
-	if ( 'dns-prefetch' !== $relation_type || ! is_array( $urls ) ) {
-		return $urls;
-	}
-	foreach ( $urls as $key => $url ) {
-		$href = is_array( $url ) && isset( $url['href'] ) ? $url['href'] : $url;
-		if ( is_string( $href ) && false !== strpos( $href, 's.w.org' ) ) {
-			unset( $urls[ $key ] );
-		}
-	}
-	return $urls;
-}

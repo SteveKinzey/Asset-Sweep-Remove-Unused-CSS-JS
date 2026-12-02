@@ -286,12 +286,33 @@
 			body: JSON.stringify( { changes: changes, context: data.context, typeContext: data.typeContext } )
 		} ).then( function ( response ) {
 			if ( ! response.ok ) {
-				throw new Error( 'HTTP ' + response.status );
+				return response.json().catch( function () {
+					return {};
+				} ).then( function ( body ) {
+					throw new Error( body && body.message ? body.message : '' );
+				} );
 			}
-			window.location.hash = 'asset-sweep';
-			window.location.reload();
-		} ).catch( function () {
-			els.status.textContent = data.i18n.saveFailed;
+			return response.json().catch( function () {
+				return {};
+			} ).then( function ( body ) {
+				if ( body && body.skipped && body.skipped.length ) {
+					// Some changes were saved and some refused: say which,
+					// and let the user reload when they have read it.
+					// The panel still shows the state from before the save, so
+					// lock it until the page is reloaded.
+					pending = {};
+					Array.prototype.forEach.call( panel.querySelectorAll( 'select' ), function ( select ) {
+						select.disabled = true;
+					} );
+					els.save.disabled = true;
+					els.status.textContent = fill( data.i18n.savedPartial, body.skipped.join( ', ' ) );
+					return;
+				}
+				window.location.hash = 'asset-sweep';
+				window.location.reload();
+			} );
+		} ).catch( function ( error ) {
+			els.status.textContent = error && error.message ? error.message : data.i18n.saveFailed;
 			els.save.disabled = false;
 		} );
 	}
@@ -391,8 +412,13 @@
 		if ( ! source ) {
 			return;
 		}
+		// WordPress 6.4 wraps inline script contents in JavaScript CDATA
+		// comments on themes without HTML5 script support, even for JSON.
+		var json = source.textContent
+			.replace( /^\s*\/\*\s*<!\[CDATA\[\s*\*\/\s*/, '' )
+			.replace( /\s*\/\*\s*\]\]>\s*\*\/\s*$/, '' );
 		try {
-			data = JSON.parse( source.textContent );
+			data = JSON.parse( json );
 		} catch ( error ) {
 			return;
 		}
