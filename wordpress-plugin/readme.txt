@@ -1,8 +1,8 @@
-=== Asset Sweep - Remove Unused CSS & JS ===
+=== Asset Sweep – Remove Unused CSS & JS ===
 Contributors: skamerica
 Tags: performance, unused css, unused javascript, dequeue, page speed
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.2
 Stable tag: 1.1.0
 License: GPLv2 or later
@@ -87,8 +87,9 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 
 == Screenshots ==
 
-1. The settings page: safety options, one-click removals and the list of unload rules.
+1. The settings page: safety options and one-click removals.
 2. The asset panel on the front end, after a CSS usage scan.
+3. The list of unload rules and the form for adding one by hand.
 
 == Changelog ==
 

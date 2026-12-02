@@ -84,7 +84,8 @@ function asset_sweep_unhook_extras() {
 		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
 		remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
-		add_filter( 'wp_resource_hints', 'asset_sweep_remove_emoji_dns_prefetch', 10, 2 );
+		// Returning false drops the emoji CDN DNS-prefetch hint that core adds.
+		add_filter( 'emoji_svg_url', '__return_false' );
 	}
 
 	if ( ! empty( $settings['disable_embeds'] ) ) {
@@ -103,22 +104,3 @@ function asset_sweep_unhook_extras() {
 }
 add_action( 'init', 'asset_sweep_unhook_extras', 9999 );
 
-/**
- * Drop the s.w.org DNS prefetch hint that only exists for emoji images.
- *
- * @param array  $urls          Resource hint URLs.
- * @param string $relation_type Relation type.
- * @return array
- */
-function asset_sweep_remove_emoji_dns_prefetch( $urls, $relation_type ) {
-	if ( 'dns-prefetch' !== $relation_type || ! is_array( $urls ) ) {
-		return $urls;
-	}
-	foreach ( $urls as $key => $url ) {
-		$href = is_array( $url ) && isset( $url['href'] ) ? $url['href'] : $url;
-		if ( is_string( $href ) && false !== strpos( $href, 's.w.org' ) ) {
-			unset( $urls[ $key ] );
-		}
-	}
-	return $urls;
-}

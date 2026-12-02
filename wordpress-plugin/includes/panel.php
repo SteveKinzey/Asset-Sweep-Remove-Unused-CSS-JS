@@ -305,7 +305,13 @@ function asset_sweep_print_panel_data() {
 		),
 	);
 
-	echo '<script type="application/json" id="asset-sweep-data">' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	wp_print_inline_script_tag(
+		wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES ),
+		array(
+			'type' => 'application/json',
+			'id'   => 'asset-sweep-data',
+		)
+	);
 }
 add_action( 'wp_footer', 'asset_sweep_print_panel_data', 99999 );
 
