@@ -28,7 +28,7 @@ The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm
 ### 1.1.1
 
 #### Security
-- The `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users
+- The `?asset-sweep=off` switch works only for administrators, and page-builder preview detection only for signed-in users
 
 #### Fixed
 - Block library CSS and global styles are never removed on a block theme

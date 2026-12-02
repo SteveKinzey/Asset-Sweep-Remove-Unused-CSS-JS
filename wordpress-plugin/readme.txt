@@ -94,7 +94,7 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 == Changelog ==
 
 = 1.1.1 =
-* Security: the `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users.
+* Security: the `?asset-sweep=off` switch now works only for administrators, and page-builder preview detection only for signed-in users.
 * Fixed: block library CSS and global styles are never removed on a block theme.
 * Fixed: block CSS is kept on blog, archive and search pages that list posts containing blocks.
 * Fixed: handles and targets Asset Sweep cannot use are refused instead of being saved in an altered form, and a rule is never saved without an exception you entered.
