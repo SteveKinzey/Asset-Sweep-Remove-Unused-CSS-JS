@@ -85,7 +85,17 @@ function asset_sweep_sanitize_rules_input( $input ) {
 		$requested   = array_unique( array_filter( array_map( 'trim', preg_split( '/[\s,]+/', $raw_targets ) ), 'strlen' ) );
 		$targets     = 'everywhere' === $mode ? array() : asset_sweep_sanitize_targets( $raw_targets );
 
-		if ( 'everywhere' !== $mode && count( $targets ) !== count( $requested ) ) {
+		// Validate each requested target on its own, so two spellings that
+		// normalise to the same target are not mistaken for a rejected one.
+		$invalid = false;
+		foreach ( $requested as $token ) {
+			if ( ! asset_sweep_sanitize_targets( array( $token ) ) ) {
+				$invalid = true;
+				break;
+			}
+		}
+
+		if ( 'everywhere' !== $mode && $invalid ) {
 			// Dropping a target silently would change where the rule applies:
 			// a lost exception makes an "everywhere except" rule unload on a
 			// page the user meant to protect.

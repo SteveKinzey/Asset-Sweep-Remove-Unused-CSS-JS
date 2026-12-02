@@ -298,7 +298,13 @@
 				if ( body && body.skipped && body.skipped.length ) {
 					// Some changes were saved and some refused: say which,
 					// and let the user reload when they have read it.
+					// The panel still shows the state from before the save, so
+					// lock it until the page is reloaded.
 					pending = {};
+					Array.prototype.forEach.call( panel.querySelectorAll( 'select' ), function ( select ) {
+						select.disabled = true;
+					} );
+					els.save.disabled = true;
 					els.status.textContent = fill( data.i18n.savedPartial, body.skipped.join( ', ' ) );
 					return;
 				}
