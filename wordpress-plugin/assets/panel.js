@@ -395,8 +395,13 @@
 		if ( ! source ) {
 			return;
 		}
+		// WordPress 6.4 wraps inline script contents in JavaScript CDATA
+		// comments on themes without HTML5 script support, even for JSON.
+		var json = source.textContent
+			.replace( /^\s*\/\*\s*<!\[CDATA\[\s*\*\/\s*/, '' )
+			.replace( /\s*\/\*\s*\]\]>\s*\*\/\s*$/, '' );
 		try {
-			data = JSON.parse( source.textContent );
+			data = JSON.parse( json );
 		} catch ( error ) {
 			return;
 		}
