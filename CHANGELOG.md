@@ -25,6 +25,21 @@ the [roadmap](./README.md#-roadmap) for what v0.1.0 will include.
 
 The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm scanner.
 
+### 1.1.1
+
+#### Security
+- The `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users
+
+#### Fixed
+- Block library CSS and global styles are never removed on a block theme
+- Block CSS is kept on blog, archive and search pages that list posts containing blocks
+- Handles and targets Asset Sweep cannot use are refused instead of being saved in an altered form, and a rule is never saved without an exception that was entered
+- The asset panel did not open on WordPress 6.4 with themes that lack HTML5 script support
+- The panel reports which handles were refused when only part of a save succeeds
+
+#### Changed
+- Uninstalling removes the plugin's settings from every site on a multisite network
+
 ### 1.1.0
 
 #### Added
@@ -42,9 +57,6 @@ The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm
 
 #### Fixed
 - Custom handles containing capital letters or dots were never matched
-- Block library CSS and global styles are never removed on a block theme, and block CSS is kept on listings that show block content
-- The `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users
-- Handles Asset Sweep cannot target are refused instead of being saved in an altered form
 
 #### Removed
 - Debug mode (replaced by the asset panel)

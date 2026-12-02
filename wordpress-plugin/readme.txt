@@ -4,7 +4,7 @@ Tags: performance, unused css, unused javascript, dequeue, page speed
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,17 +93,25 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 
 == Changelog ==
 
+= 1.1.1 =
+* Security: the `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users.
+* Fixed: block library CSS and global styles are never removed on a block theme.
+* Fixed: block CSS is kept on blog, archive and search pages that list posts containing blocks.
+* Fixed: handles and targets Asset Sweep cannot use are refused instead of being saved in an altered form, and a rule is never saved without an exception you entered.
+* Fixed: the asset panel did not open on WordPress 6.4 with themes that lack HTML5 script support.
+* Fixed: the panel now says which handles were refused when only part of a save succeeds.
+* Changed: uninstalling removes the plugin's settings from every site on a multisite network.
+
 = 1.1.0 =
 * New: front-end asset panel for administrators, listing every style and script on the page with size, source and dependencies.
 * New: CSS usage scan that reports how much of each stylesheet the current page uses.
 * New: unload rules per page, per post type, everywhere, or everywhere except chosen pages, plus URL patterns.
 * New: test mode, the `?asset-sweep=off` bypass and `?asset-sweep=raw` mode.
 * New: toggles for comment-reply, front-end Heartbeat and page-head clean-up.
-* Changed: "Remove block library CSS" now keeps the CSS on posts, pages and listings that contain blocks (this can be switched off), and never removes it on a block theme.
+* Changed: "Remove block library CSS" now keeps the CSS on posts and pages that contain blocks. This can be switched off.
 * Changed: removals are applied when WordPress prints assets, so late-enqueued assets are caught too.
 * Changed: nothing is removed inside page-builder editors or the Customizer.
 * Fixed: custom handles containing capital letters or dots were never matched.
-* Security: the `?asset-sweep=off` switch and page-builder preview detection only apply to signed-in users.
 * Changed: the two custom handle boxes are replaced by rules. Existing entries are converted automatically.
 * Removed: debug mode. The asset panel replaces it.
 
@@ -111,6 +119,9 @@ It stores its settings and rules in three options. Uninstalling the plugin delet
 * Initial release: emoji, embed, block CSS, global styles, jQuery Migrate, and dashicons removal; custom handle lists; debug mode.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Security and reliability fixes: the bypass switch now requires an administrator, and block CSS is kept on block themes and block listings.
 
 = 1.1.0 =
 Adds the asset panel, per-page unload rules and a CSS usage scan. Existing custom handle lists are converted to rules automatically.
