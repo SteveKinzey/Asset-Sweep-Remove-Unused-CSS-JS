@@ -71,4 +71,4 @@ Asset Sweep is licensed under the MIT License. See [LICENSE](./LICENSE) for deta
 
 **[⬇️ Download Plugin](https://github.com/SteveKinzey/Asset-Sweep-Remove-Unused-CSS-JS/releases)** | **[Report Issues](https://github.com/SteveKinzey/Asset-Sweep-Remove-Unused-CSS-JS/issues)** | **[Discussions](https://github.com/SteveKinzey/Asset-Sweep-Remove-Unused-CSS-JS/discussions)**
 
-Made by [Steve Kinzey](https://octoolhouse.com)
+Made by [Stephen J. Kinzey, Ph.D.](https://sk-america.com)

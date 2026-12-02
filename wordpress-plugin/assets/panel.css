@@ -1,0 +1,243 @@
+/* Asset Sweep front-end panel (administrators only). */
+#asset-sweep-panel,
+#asset-sweep-panel * {
+	box-sizing: border-box;
+}
+
+#asset-sweep-panel {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 2147483000;
+	display: flex;
+	flex-direction: column;
+	width: 580px;
+	max-width: 100vw;
+	margin: 0;
+	padding: 0;
+	background: #fff;
+	color: #1d2327;
+	border-left: 1px solid #c3c4c7;
+	box-shadow: -4px 0 24px rgba(0, 0, 0, 0.18);
+	font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	text-align: left;
+}
+
+#asset-sweep-panel[hidden],
+#asset-sweep-panel [hidden] {
+	display: none !important;
+}
+
+#asset-sweep-panel .asw-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 16px;
+	background: #1d2327;
+	color: #fff;
+}
+
+#asset-sweep-panel .asw-title {
+	font-size: 16px;
+	font-weight: 600;
+}
+
+#asset-sweep-panel .asw-sub {
+	margin-top: 2px;
+	color: #c3c4c7;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-close {
+	margin: 0;
+	padding: 0 6px;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+#asset-sweep-panel .asw-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+	border-bottom: 1px solid #dcdcde;
+	background: #f6f7f7;
+}
+
+#asset-sweep-panel .asw-button {
+	margin: 0;
+	padding: 6px 12px;
+	border: 1px solid #2271b1;
+	border-radius: 3px;
+	background: #fff;
+	color: #2271b1;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+#asset-sweep-panel .asw-button.asw-primary {
+	background: #2271b1;
+	color: #fff;
+}
+
+#asset-sweep-panel .asw-button:disabled {
+	border-color: #c3c4c7;
+	background: #f0f0f1;
+	color: #a7aaad;
+	cursor: default;
+}
+
+#asset-sweep-panel .asw-status {
+	flex: 1;
+	color: #50575e;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-link {
+	color: #2271b1;
+	text-decoration: underline;
+}
+
+#asset-sweep-panel .asw-notice {
+	margin: 10px 16px 0;
+	padding: 8px 10px;
+	border-left: 4px solid #72aee6;
+	background: #f0f6fc;
+	color: #1d2327;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-notice-warn {
+	border-left-color: #dba617;
+	background: #fcf9e8;
+}
+
+#asset-sweep-panel .asw-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 0 16px 24px;
+}
+
+#asset-sweep-panel .asw-section {
+	margin: 18px 0 6px;
+	padding: 0;
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+#asset-sweep-panel .asw-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 0;
+	border-top: 1px solid #f0f0f1;
+}
+
+#asset-sweep-panel .asw-main {
+	flex: 1;
+	min-width: 0;
+}
+
+#asset-sweep-panel .asw-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px;
+}
+
+#asset-sweep-panel .asw-handle {
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12.5px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+#asset-sweep-panel .asw-unloaded .asw-handle {
+	color: #787c82;
+	text-decoration: line-through;
+}
+
+#asset-sweep-panel .asw-size {
+	color: #50575e;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+#asset-sweep-panel .asw-meta {
+	color: #646970;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+#asset-sweep-panel .asw-rule {
+	color: #8a5a00;
+}
+
+#asset-sweep-panel .asw-usage {
+	margin-top: 2px;
+	color: #50575e;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-usage-low {
+	color: #8a5a00;
+	font-weight: 600;
+}
+
+#asset-sweep-panel .asw-usage-none,
+#asset-sweep-panel .asw-warn {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+#asset-sweep-panel .asw-warn {
+	margin-top: 4px;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-select {
+	width: 210px;
+	max-width: 45%;
+	margin: 0;
+	padding: 4px 6px;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+	background: #fff;
+	color: #1d2327;
+	font: inherit;
+	font-size: 12px;
+}
+
+#asset-sweep-panel .asw-fixed {
+	width: 210px;
+	max-width: 45%;
+	color: #646970;
+	font-size: 12px;
+	font-style: italic;
+}
+
+#asset-sweep-launcher {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 2147482999;
+	padding: 8px 14px;
+	border: 0;
+	border-radius: 20px;
+	background: #1d2327;
+	color: #fff;
+	font: 600 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	cursor: pointer;
+}
