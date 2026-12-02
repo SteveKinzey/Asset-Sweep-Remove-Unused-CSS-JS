@@ -37,7 +37,7 @@ Rules can also be written by hand on the settings page, including URL patterns s
 
 * Emoji script and styles
 * wp-embed script and oEmbed discovery links
-* Block library CSS, kept automatically wherever block content is shown and on block themes
+* Block library CSS, kept automatically on posts, pages and listings whose content contains blocks, and on block themes
 * Global styles from theme.json
 * jQuery Migrate
 * Dashicons for logged-out visitors

@@ -292,8 +292,19 @@
 					throw new Error( body && body.message ? body.message : '' );
 				} );
 			}
-			window.location.hash = 'asset-sweep';
-			window.location.reload();
+			return response.json().catch( function () {
+				return {};
+			} ).then( function ( body ) {
+				if ( body && body.skipped && body.skipped.length ) {
+					// Some changes were saved and some refused: say which,
+					// and let the user reload when they have read it.
+					pending = {};
+					els.status.textContent = fill( data.i18n.savedPartial, body.skipped.join( ', ' ) );
+					return;
+				}
+				window.location.hash = 'asset-sweep';
+				window.location.reload();
+			} );
 		} ).catch( function ( error ) {
 			els.status.textContent = error && error.message ? error.message : data.i18n.saveFailed;
 			els.save.disabled = false;

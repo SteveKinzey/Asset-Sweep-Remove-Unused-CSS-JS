@@ -263,6 +263,8 @@ function asset_sweep_print_panel_data() {
 			'save'         => __( 'Save and reload', 'asset-sweep' ),
 			'saving'       => __( 'Saving…', 'asset-sweep' ),
 			'saveFailed'   => __( 'Could not save. Reload the page and try again.', 'asset-sweep' ),
+			/* translators: %s: comma-separated asset handles. */
+			'savedPartial' => __( 'Saved, except for handles that cannot be targeted: %s. Reload the page to see the result.', 'asset-sweep' ),
 			'scan'         => __( 'Scan CSS usage', 'asset-sweep' ),
 			'settings'     => __( 'Settings', 'asset-sweep' ),
 			/* translators: %s: page name. */

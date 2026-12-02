@@ -81,9 +81,16 @@ function asset_sweep_sanitize_rules_input( $input ) {
 	if ( '' !== $handle ) {
 		$type    = ( isset( $new['type'] ) && 'script' === $new['type'] ) ? 'script' : 'style';
 		$mode    = isset( $new['mode'] ) ? (string) $new['mode'] : 'everywhere';
-		$targets = asset_sweep_sanitize_targets( isset( $new['targets'] ) ? (string) $new['targets'] : '' );
+		$raw_targets = isset( $new['targets'] ) ? (string) $new['targets'] : '';
+		$requested   = array_unique( array_filter( array_map( 'trim', preg_split( '/[\s,]+/', $raw_targets ) ), 'strlen' ) );
+		$targets     = 'everywhere' === $mode ? array() : asset_sweep_sanitize_targets( $raw_targets );
 
-		if ( 'only' === $mode && ! $targets ) {
+		if ( 'everywhere' !== $mode && count( $targets ) !== count( $requested ) ) {
+			// Dropping a target silently would change where the rule applies:
+			// a lost exception makes an "everywhere except" rule unload on a
+			// page the user meant to protect.
+			add_settings_error( ASSET_SWEEP_RULES_OPTION, 'asset_sweep_bad_target', __( 'The new rule was not added: one or more targets are not valid. URL patterns may contain at most four wildcards.', 'asset-sweep' ) );
+		} elseif ( 'only' === $mode && ! $targets ) {
 			add_settings_error( ASSET_SWEEP_RULES_OPTION, 'asset_sweep_no_targets', __( 'The new rule was not added: “Only on” needs at least one valid target.', 'asset-sweep' ) );
 		} else {
 			$rules[ $type ][ $handle ] = array(
