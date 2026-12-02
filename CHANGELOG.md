@@ -21,6 +21,31 @@ the [roadmap](./README.md#-roadmap) for what v0.1.0 will include.
 - TypeScript, ESLint, Prettier, and Jest configuration
 - GitHub issue templates, pull request template, and CI workflow
 
+## WordPress plugin
+
+The WordPress plugin in `wordpress-plugin/` is versioned separately from the npm scanner.
+
+### 1.1.0
+
+#### Added
+- Front-end asset panel for administrators: every style and script on the page with size, source and dependencies
+- CSS usage scan reporting how much of each stylesheet the current page uses
+- Unload rules per page, per post type, everywhere, or everywhere except chosen pages, plus URL patterns
+- Test mode, the `?asset-sweep=off` bypass and `?asset-sweep=raw` mode
+- Toggles for comment-reply, front-end Heartbeat and page-head clean-up
+
+#### Changed
+- "Remove block library CSS" keeps the CSS on posts and pages that contain blocks (can be switched off)
+- Removals are applied when WordPress prints assets, so late-enqueued assets are caught
+- Nothing is removed inside page-builder editors or the Customizer
+- The custom handle boxes are replaced by rules; existing entries are converted on upgrade
+
+#### Fixed
+- Custom handles containing capital letters or dots were never matched
+
+#### Removed
+- Debug mode (replaced by the asset panel)
+
 ## Planned releases
 
 | Version | Scope |
