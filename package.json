@@ -64,9 +64,9 @@
   "dependencies": {
     "glob": "^14.0.6",
     "minimist": "^1.2.8",
-    "parse5": "^8.0.1",
+    "parse5": "^8.1.1",
     "postcss": "^8.5.26",
-    "postcss-selector-parser": "^7.1.6"
+    "postcss-selector-parser": "^7.1.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
