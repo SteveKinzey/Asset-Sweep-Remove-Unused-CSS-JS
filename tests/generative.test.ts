@@ -369,7 +369,10 @@ describe('generative: scan() reports exactly the unused set (property-based)', (
         await rm(dir, { recursive: true, force: true })
       }
     }
-  })
+    // 200 sequential scans exceed Vitest's 5s default timeout under
+    // parallel-suite load on slow/shared machines (measured >5s in a
+    // full run, ~2s alone); the work itself is unchanged.
+  }, 30_000)
 })
 
 // ---------------------------------------------------------------------
@@ -438,5 +441,6 @@ describe('generative: --threshold exit code matches an arbitrary randomized rati
     } finally {
       logSpy.mockRestore()
     }
-  })
+    // Same load-sensitivity as Property 1 above.
+  }, 30_000)
 })
